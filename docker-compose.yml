@@ -1,0 +1,68 @@
+name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}
+
+services:
+  rustfs:
+    image: ${RUSTFS_IMAGE:?Set RUSTFS_IMAGE in .env}:${RUSTFS_VERSION:?Set RUSTFS_VERSION in .env}
+    container_name: ${RUSTFS_CONTAINER_NAME:?Set RUSTFS_CONTAINER_NAME in .env}
+    restart: ${RUSTFS_RESTART_POLICY:?Set RUSTFS_RESTART_POLICY in .env}
+    stop_grace_period: ${RUSTFS_STOP_GRACE_PERIOD:?Set RUSTFS_STOP_GRACE_PERIOD in .env}
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${RUSTFS_API_HOST:?Set RUSTFS_API_HOST in .env}:${RUSTFS_API_PORT:?Set RUSTFS_API_PORT in .env}:${RUSTFS_API_PORT:?Set RUSTFS_API_PORT in .env}"
+      - "${RUSTFS_CONSOLE_HOST:?Set RUSTFS_CONSOLE_HOST in .env}:${RUSTFS_CONSOLE_PORT:?Set RUSTFS_CONSOLE_PORT in .env}:${RUSTFS_CONSOLE_PORT:?Set RUSTFS_CONSOLE_PORT in .env}"
+    environment:
+      TZ: ${TZ:?Set TZ in .env}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:${RUSTFS_API_PORT:?Set RUSTFS_API_PORT in .env}
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:${RUSTFS_CONSOLE_PORT:?Set RUSTFS_CONSOLE_PORT in .env}
+      RUSTFS_CONSOLE_ENABLE: ${RUSTFS_CONSOLE_ENABLE:?Set RUSTFS_CONSOLE_ENABLE in .env}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Set a unique RUSTFS_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Set a strong RUSTFS_SECRET_KEY in .env}
+      RUSTFS_REGION: ${RUSTFS_REGION:?Set RUSTFS_REGION in .env}
+      RUSTFS_CHECK_UPDATE: ${RUSTFS_CHECK_UPDATE:?Set RUSTFS_CHECK_UPDATE in .env}
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${RUSTFS_CORS_ALLOWED_ORIGINS-}
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: ${RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS-}
+      RUSTFS_OBS_LOGGER_LEVEL: ${RUSTFS_LOG_LEVEL:?Set RUSTFS_LOG_LEVEL in .env}
+      RUSTFS_OBS_LOG_DIRECTORY: /logs
+      RUSTFS_OBS_LOG_STDOUT_ENABLED: "true"
+      RUSTFS_OBS_LOG_ROTATION_TIME: ${RUSTFS_LOG_ROTATION_TIME:?Set RUSTFS_LOG_ROTATION_TIME in .env}
+      RUSTFS_OBS_LOG_KEEP_FILES: ${RUSTFS_LOG_KEEP_FILES:?Set RUSTFS_LOG_KEEP_FILES in .env}
+      RUSTFS_OBS_LOG_MAX_TOTAL_SIZE_BYTES: ${RUSTFS_LOG_MAX_TOTAL_SIZE_BYTES:?Set RUSTFS_LOG_MAX_TOTAL_SIZE_BYTES in .env}
+      # No external collector configured; local logs remain available.
+      RUSTFS_OBS_ENDPOINT: ""
+      RUSTFS_OBS_TRACES_EXPORT_ENABLED: "false"
+      RUSTFS_OBS_METRICS_EXPORT_ENABLED: "false"
+      RUSTFS_OBS_LOGS_EXPORT_ENABLED: "false"
+    volumes:
+      - rustfs_data:/data
+      - rustfs_logs:/logs
+    networks:
+      - rustfs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --show-error http://127.0.0.1:${RUSTFS_API_PORT:?Set RUSTFS_API_PORT}/health >/dev/null &&
+          if [ "$$RUSTFS_CONSOLE_ENABLE" = "true" ]; then
+            curl --fail --silent --show-error http://127.0.0.1:${RUSTFS_CONSOLE_PORT:?Set RUSTFS_CONSOLE_PORT}/rustfs/console/health >/dev/null;
+          fi
+      interval: ${RUSTFS_HEALTHCHECK_INTERVAL:?Set RUSTFS_HEALTHCHECK_INTERVAL in .env}
+      timeout: ${RUSTFS_HEALTHCHECK_TIMEOUT:?Set RUSTFS_HEALTHCHECK_TIMEOUT in .env}
+      retries: ${RUSTFS_HEALTHCHECK_RETRIES:?Set RUSTFS_HEALTHCHECK_RETRIES in .env}
+      start_period: ${RUSTFS_HEALTHCHECK_START_PERIOD:?Set RUSTFS_HEALTHCHECK_START_PERIOD in .env}
+    logging:
+      driver: ${DOCKER_LOG_DRIVER:?Set DOCKER_LOG_DRIVER in .env}
+      options:
+        max-size: ${DOCKER_LOG_MAX_SIZE:?Set DOCKER_LOG_MAX_SIZE in .env}
+        max-file: "${DOCKER_LOG_MAX_FILES:?Set DOCKER_LOG_MAX_FILES in .env}"
+
+volumes:
+  rustfs_data:
+    name: ${RUSTFS_DATA_VOLUME:?Set RUSTFS_DATA_VOLUME in .env}
+  rustfs_logs:
+    name: ${RUSTFS_LOGS_VOLUME:?Set RUSTFS_LOGS_VOLUME in .env}
+
+networks:
+  rustfs:
+    name: ${RUSTFS_NETWORK_NAME:?Set RUSTFS_NETWORK_NAME in .env}
