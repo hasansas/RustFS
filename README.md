@@ -7,6 +7,7 @@
 | Instalasi, environment, lifecycle, update, troubleshooting | README ini |
 | Penggunaan dashboard: bucket, file, akses, dan Access Key | [PANDUAN-PENGGUNAAN.md](PANDUAN-PENGGUNAAN.md) |
 | Integrasi HTTP/cURL, header/body S3, dan AWS SDK Node.js | [PANDUAN-INTEGRASI-API.md](PANDUAN-INTEGRASI-API.md) |
+| Setup rclone, Web UI, dan upload folder lokal ke RustFS | [setup-rclone.md](setup-rclone.md) |
 | Contoh konfigurasi deployment | [.env.example](.env.example) |
 | Contoh environment REST API | [examples/api.env.example](examples/api.env.example) |
 | Fungsi upload dan URL download untuk Node.js | [examples/storage.mjs](examples/storage.mjs) |
@@ -245,6 +246,7 @@ RustFS/
 ├── README.md
 ├── PANDUAN-PENGGUNAAN.md
 ├── PANDUAN-INTEGRASI-API.md
+├── setup-rclone.md
 ├── examples/
 │   ├── api.env.example
 │   └── storage.mjs
