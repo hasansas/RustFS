@@ -957,6 +957,8 @@ Catat operasi, kode error S3, HTTP status, dan request ID bila tersedia. Hindari
 
 ### 9.2 Menyalin isi storage tanpa mengubah key
 
+Untuk menyalin folder tanpa membuat script upload sendiri, ikuti [panduan singkat rclone](setup-rclone.md). Panduan mencakup koneksi RustFS, Web UI, dan `rclone copy` dengan pratinjau `--dry-run`.
+
 Salin **isi** root storage ke root bucket. Jangan menambahkan folder `storage/` sebagai prefix dan jangan membuat UUID/nama baru untuk file yang sudah ada.
 
 | Path lokal relatif terhadap root storage | Bucket tujuan | Key yang harus tersedia |
