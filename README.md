@@ -8,6 +8,7 @@
 | Penggunaan dashboard: bucket, file, akses, dan Access Key | [PANDUAN-PENGGUNAAN.md](PANDUAN-PENGGUNAAN.md) |
 | Integrasi HTTP/cURL, header/body S3, dan AWS SDK Node.js | [PANDUAN-INTEGRASI-API.md](PANDUAN-INTEGRASI-API.md) |
 | Setup rclone, Web UI, dan upload folder lokal ke RustFS | [setup-rclone.md](setup-rclone.md) |
+| Upload folder lokal dengan notifikasi Telegram | [examples/upload-with-telegram/README.md](examples/upload-with-telegram/README.md) |
 | Contoh konfigurasi deployment | [.env.example](.env.example) |
 | Contoh environment REST API | [examples/api.env.example](examples/api.env.example) |
 | Fungsi upload dan URL download untuk Node.js | [examples/storage.mjs](examples/storage.mjs) |
@@ -249,7 +250,11 @@ RustFS/
 ├── setup-rclone.md
 ├── examples/
 │   ├── api.env.example
-│   └── storage.mjs
+│   ├── storage.mjs
+│   └── upload-with-telegram/
+│       ├── .env.example
+│       ├── README.md
+│       └── upload.sh
 └── scripts/
     ├── verify-storage.py
     └── backup-state.py

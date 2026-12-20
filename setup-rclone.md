@@ -40,6 +40,28 @@ Simpan konfigurasi. Endpoint memakai **port API S3**, bukan port Console. Untuk 
 
 [Konfigurasi resmi RustFS–rclone](https://docs.rustfs.com/en/developer/examples/rclone).
 
+### 2.1 Update konfigurasi / region dan endpoint tidak muncul
+
+Pastikan remote dibuat dengan **Storage type `s3`** dan **Provider `Other`**. Jika form region atau endpoint tidak muncul, simpan remote dengan Access Key dan Secret Key terlebih dahulu, lalu jalankan:
+
+```bash
+rclone config update rustfs \
+  provider Other \
+  region us-east-1 \
+  endpoint http://127.0.0.1:9000 \
+  force_path_style true \
+  --no-output
+```
+
+- Ganti `rustfs` dengan nama remote yang sudah dibuat.
+- Sesuaikan region dengan konfigurasi RustFS.
+- Endpoint adalah URL **API S3**, tanpa nama bucket atau path Console. `127.0.0.1` hanya berlaku jika rclone dapat mengakses RustFS pada komputer yang sama.
+- Jika alamat atau port API berubah, jalankan kembali perintah di atas dengan endpoint baru. Access Key dan Secret Key yang sudah tersimpan tetap dipakai.
+
+Untuk mengganti kredensial, jalankan `rclone config` → **Edit existing remote** → pilih remote RustFS. Jika Web UI masih memakai konfigurasi lama, hentikan lalu jalankan kembali `rclone gui`.
+
+Tes koneksi menggunakan langkah 3 di bawah. [Dokumentasi resmi update konfigurasi](https://rclone.org/commands/rclone_config_update/).
+
 ## 3. Tes koneksi
 
 Buat bucket `app-media` melalui Console RustFS terlebih dahulu, lalu:
@@ -83,7 +105,19 @@ Buka **URL login GUI yang dicetak terminal VPS** melalui browser lokal. URL memu
 
 ## 5. Upload folder lokal
 
-Ganti `/srv/rest-api/storage` dengan folder sumber Anda:
+Pola perintah upload:
+
+```text
+rclone copy /srv/rest-api/storage <remote_name>:<bucket_name>
+```
+
+- `/srv/rest-api/storage`: folder sumber di komputer yang menjalankan rclone.
+- `<remote_name>`: nama remote yang dibuat melalui `rclone config`, misalnya `rustfs`.
+- `<bucket_name>`: nama bucket tujuan yang sudah dibuat di RustFS, misalnya `app-media`.
+
+Ganti placeholder beserta tanda `< >` dengan nilai sebenarnya. Untuk menambahkan folder/prefix tujuan, gunakan `<remote_name>:<bucket_name>/<prefix>`.
+
+Contoh upload ke bucket `app-media` melalui remote `rustfs`:
 
 ```bash
 # Pratinjau
@@ -108,3 +142,7 @@ Jangan menambahkan prefix `storage/` jika aplikasi mengharapkan key tersebut. Pe
 **`sync` berbeda:** dapat menghapus file tujuan yang tidak ada pada sumber. Gunakan `copy` untuk migrasi awal. [Perilaku sync](https://rclone.org/commands/rclone_sync/).
 
 Untuk upload otomatis, jadwalkan perintah `copy` melalui cron/systemd timer selama folder lokal masih menjadi sumber utama. Hentikan penyalinan dari sumber lama setelah aplikasi menulis langsung ke RustFS.
+
+## 6. Notifikasi Telegram
+
+Gunakan [contoh upload dengan notifikasi Telegram](examples/upload-with-telegram/README.md). Tersedia template `.env`, script upload, tes notifikasi, dry-run, dan contoh cron. Pilih notifikasi sukses, gagal, atau keduanya melalui `NOTIFY_ON`.
